@@ -24,3 +24,6 @@ pip-log.txt
 # sqlite databases
 *.sqlite
 
+
+# Local virtual environments
+.venv/
