@@ -1,9 +1,14 @@
 # std imports
+
+import gc
+
 import json
 import unittest
 import tempfile
 import os
 from unittest.mock import patch
+
+import pytest
 
 # local
 import sqlitedict
@@ -11,6 +16,10 @@ from sqlitedict import SqliteDict
 from test_temp_db import TempSqliteDictTest
 from accessories import norm_file
 
+@pytest.fixture(autouse=True)
+def collect_garbage_after_each_test():
+    yield
+    gc.collect()
 
 class SqliteMiscTest(unittest.TestCase):
 
@@ -327,6 +336,21 @@ class TablenamesTest(unittest.TestCase):
         fname = norm_file('tests/db/tablenames-test-1.sqlite')
         SqliteDict(fname)
         self.assertEqual(SqliteDict.get_tablenames(fname), ['unnamed'])
+
+    def test_get_tablenames_closes_its_connection(self):
+        fname = norm_file('tests/db/tablenames-test-1.sqlite')
+        with SqliteDict(fname):
+            pass
+        gc.collect()
+        gc.disable()
+        try:
+            before = len(os.listdir('/dev/fd'))
+            for _ in range(20):
+                SqliteDict.get_tablenames(fname)
+            after = len(os.listdir('/dev/fd'))
+        finally:
+            gc.enable()
+        self.assertEqual(after, before, 'get_tablenames() leaked %d file handles' % (after - before))
 
     def test_tablenams_named(self):
         fname = norm_file('tests/db/tablenames-test-2.sqlite')
