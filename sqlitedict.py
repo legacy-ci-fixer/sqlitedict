@@ -27,6 +27,7 @@ don't forget to call `mydict.commit()` when done with a transaction.
 """
 
 import sqlite3
+from contextlib import closing
 import os
 import sys
 import tempfile
@@ -362,7 +363,7 @@ class SqliteDict(DictClass):
         if not os.path.isfile(filename):
             raise IOError('file %s does not exist' % (filename))
         GET_TABLENAMES = 'SELECT name FROM sqlite_master WHERE type="table"'
-        with sqlite3.connect(filename) as conn:
+        with closing(sqlite3.connect(filename)) as conn:
             cursor = conn.execute(GET_TABLENAMES)
             res = cursor.fetchall()
 
