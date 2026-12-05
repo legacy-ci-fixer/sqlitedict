@@ -16,10 +16,12 @@ from sqlitedict import SqliteDict
 from test_temp_db import TempSqliteDictTest
 from accessories import norm_file
 
+
 @pytest.fixture(autouse=True)
 def collect_garbage_after_each_test():
     yield
     gc.collect()
+
 
 class SqliteMiscTest(unittest.TestCase):
 
