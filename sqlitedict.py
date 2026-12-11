@@ -35,6 +35,7 @@ import logging
 import traceback
 from base64 import b64decode, b64encode
 import weakref
+from contextlib import closing
 
 __version__ = '2.1.0'
 
@@ -361,7 +362,7 @@ class SqliteDict(DictClass):
         if not os.path.isfile(filename):
             raise IOError('file %s does not exist' % (filename))
         GET_TABLENAMES = 'SELECT name FROM sqlite_master WHERE type="table"'
-        with sqlite3.connect(filename) as conn:
+        with closing(sqlite3.connect(filename)) as conn:
             cursor = conn.execute(GET_TABLENAMES)
             res = cursor.fetchall()
 
